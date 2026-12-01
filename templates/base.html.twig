@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Médiathèques{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('mediatheque.css') }}">
+</head>
+<body>
+<header class="top">
+    <div class="wrap">
+        <a class="brand" href="{{ path('catalogue') }}">Réseau des médiathèques</a>
+        <nav class="nav" aria-label="Navigation principale">
+            <a href="{{ path('catalogue') }}">Catalogue</a>
+            {% if is_granted('ROLE_ADHERENT') %}<a href="{{ path('espace') }}">Mon espace</a>{% endif %}
+            {% if is_granted('ROLE_BIBLIOTHECAIRE') %}
+                <a href="{{ path('gestion_circulation') }}">Comptoir</a>
+                <a href="{{ path('admin') }}">Administration</a>
+            {% endif %}
+            {% if app.user %}
+                <form method="post" action="{{ path('deconnexion') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                    <button class="link-button">Déconnexion</button>
+                </form>
+            {% else %}
+                <a href="{{ path('connexion') }}">Connexion</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+<main class="wrap" id="contenu">
+    {% for message in app.flashes('succes') %}<p class="flash" role="status">{{ message }}</p>{% endfor %}
+    {% for message in app.flashes('erreur') %}<p class="flash error" role="alert">{{ message }}</p>{% endfor %}
+    {% block body %}{% endblock %}
+</main>
+<footer class="foot"><div class="wrap">Réseau des médiathèques · Agadir</div></footer>
+</body>
+</html>

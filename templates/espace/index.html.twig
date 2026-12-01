@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon espace · Médiathèques{% endblock %}
+{% block body %}
+    {% set statuts = {'attente': 'En attente', 'transfert': 'En transfert', 'prete': 'Prête au retrait', 'honoree': 'Retirée', 'expiree': 'Expirée', 'annulee': 'Annulée'} %}
+    <h1>Mon espace</h1>
+    <p>{{ adherent.nom }} · {{ adherent.formule.nom }} · Abonnement jusqu’au {{ adherent.finAbonnement|date('d/m/Y') }}</p>
+    <section class="section">
+        <h2>Prêts en cours</h2>
+        {% if actifs %}
+        <div class="tablebox"><table>
+            <thead><tr><th>Document</th><th>Retour prévu</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for pret in actifs %}
+                <tr><td>{{ pret.exemplaire.edition.oeuvre.titre }}</td><td>{{ pret.dateRetourPrevue|date('d/m/Y') }}</td>
+                <td><form method="post" action="{{ path('espace_prolonger', {id: pret.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('prolonger-' ~ pret.id) }}"><button class="small secondary">Prolonger</button>
+                </form></td></tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}<p>Aucun prêt en cours.</p>{% endif %}
+    </section>
+    <section class="section">
+        <h2>Réservations</h2>
+        {% if reservations %}
+        <div class="tablebox"><table>
+            <thead><tr><th>Document</th><th>Retrait</th><th>État</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for reservation in reservations %}
+                <tr><td>{{ reservation.edition.oeuvre.titre }}</td><td>{{ reservation.siteRetrait.nom }}</td>
+                <td>{{ statuts[reservation.statut] }}{% if reservation.statut == 'prete' %} jusqu’au {{ reservation.limiteRetrait|date('d/m à H:i') }}{% endif %}</td>
+                <td>{% if reservation.statut in ['attente', 'transfert', 'prete'] %}<form method="post" action="{{ path('espace_annuler', {id: reservation.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('annuler-' ~ reservation.id) }}"><button class="small secondary">Annuler</button>
+                </form>{% else %}—{% endif %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}<p>Aucune réservation.</p>{% endif %}
+    </section>
+    <section class="section">
+        <h2>Historique</h2>
+        {% if historique %}
+        <div class="tablebox"><table>
+            <thead><tr><th>Document</th><th>Clôturé le</th><th>Pénalité</th></tr></thead>
+            <tbody>{% for pret in historique %}
+                <tr><td>{{ pret.exemplaire.edition.oeuvre.titre }}</td><td>{{ pret.dateRetourEffective|date('d/m/Y') }}</td>
+                <td>{{ (pret.penaliteCentimes / 100)|number_format(2, ',', ' ') }} MAD</td></tr>
+            {% endfor %}</tbody>
+        </table></div>
+        {% else %}<p>Aucun prêt dans l’historique.</p>{% endif %}
+    </section>
+{% endblock %}

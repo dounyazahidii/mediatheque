@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% block title %}Importer des ISBN · Médiathèques{% endblock %}
+{% block body %}
+    <p><a href="{{ path('admin') }}">← Administration</a></p>
+    <h1>Importer des ISBN</h1>
+    <div class="card readable">
+        <form method="post" action="{{ path('gestion_import') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('importer') }}">
+            <label for="numeros">ISBN à rechercher dans Open Library</label>
+            <p class="muted" id="aide-import">Un ISBN par ligne ou séparé par une virgule. 25 ISBN au maximum.</p>
+            <textarea id="numeros" name="numeros" rows="6" maxlength="1000" aria-describedby="aide-import" required>{{ numeros }}</textarea>
+            <button>Rechercher et importer</button>
+        </form>
+    </div>
+    {% if resultats %}
+        <section class="section"><h2>Résultats</h2>
+            <ul>{% for isbn, resultat in resultats %}<li>{{ isbn }} · {{ resultat }}</li>{% endfor %}</ul>
+        </section>
+    {% endif %}
+{% endblock %}

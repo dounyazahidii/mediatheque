@@ -1,0 +1,101 @@
+{% extends 'base.html.twig' %}
+{% block title %}Comptoir · Médiathèques{% endblock %}
+{% block body %}
+    {% set statuts = {'attente': 'En attente', 'transfert': 'En transfert', 'prete': 'Prête au retrait'} %}
+    <h1>Comptoir</h1>
+    <p><a href="{{ path('admin') }}">Administration</a> · <a href="{{ path('gestion_statistiques') }}">Statistiques</a></p>
+    <div class="grid">
+        <section class="card">
+            <h2>Nouveau prêt</h2>
+            <form method="post" action="{{ path('gestion_preter') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('preter') }}">
+                <div class="field"><label for="pret-adherent">Adhérent</label><select id="pret-adherent" name="adherent" required>
+                    <option value="">Choisir un adhérent</option>
+                    {% for adherent in adherents %}<option value="{{ adherent.id }}">{{ adherent.nom }}</option>{% endfor %}
+                </select></div>
+                <div class="field"><label for="pret-copie">Exemplaire</label><select id="pret-copie" name="exemplaire" required>
+                    <option value="">Choisir une copie</option>
+                    {% for copie in exemplaires %}<option value="{{ copie.id }}">{{ copie }} · {{ copie.site.nom }}</option>{% endfor %}
+                </select></div>
+                <button>Enregistrer le prêt</button>
+            </form>
+        </section>
+        <section class="card">
+            <h2>Nouveau transfert</h2>
+            <form method="post" action="{{ path('gestion_transferer') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('transferer') }}">
+                <div class="field"><label for="transfert-copie">Exemplaire</label><select id="transfert-copie" name="exemplaire" required>
+                    <option value="">Choisir une copie</option>
+                    {% for copie in exemplaires %}<option value="{{ copie.id }}">{{ copie }} · {{ copie.site.nom }}</option>{% endfor %}
+                </select></div>
+                <div class="field"><label for="transfert-site">Site d’arrivée</label><select id="transfert-site" name="site" required>
+                    <option value="">Choisir un site</option>
+                    {% for site in sites %}<option value="{{ site.id }}">{{ site.nom }}</option>{% endfor %}
+                </select></div>
+                <button>Enregistrer le transfert</button>
+            </form>
+        </section>
+    </div>
+    <section class="section">
+        <h2>Prêts en cours</h2>
+        {% if prets %}
+        <div class="tablebox"><table>
+            <thead><tr><th>Exemplaire</th><th>Adhérent</th><th>Retour prévu</th><th colspan="2">Actions</th></tr></thead>
+            <tbody>{% for pret in prets %}
+                <tr><td>{{ pret.exemplaire }}</td><td>{{ pret.adherent }}</td><td>{{ pret.dateRetourPrevue|date('d/m/Y') }}</td>
+                <td><form class="inline" action="{{ path('gestion_cloturer', {id: pret.id}) }}" method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('cloturer-' ~ pret.id) }}">
+                    <select name="issue" aria-label="Issue du prêt {{ pret.id }}"><option value="retour">Rendu en bon état</option><option value="abime">Rendu abîmé</option><option value="perdu">Perdu</option></select>
+                    <button class="small">Clôturer</button>
+                </form></td>
+                <td><form action="{{ path('gestion_prolonger', {id: pret.id}) }}" method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('prolonger-' ~ pret.id) }}"><button class="small secondary">Prolonger</button>
+                </form></td></tr>
+            {% endfor %}</tbody>
+        </table></div>
+        {% else %}<p>Aucun prêt en cours.</p>{% endif %}
+    </section>
+    <section class="section">
+        <h2>Réservations actives</h2>
+        <form action="{{ path('gestion_actualiser') }}" method="post" class="field">
+            <input type="hidden" name="_token" value="{{ csrf_token('actualiser') }}"><button class="small secondary">Actualiser la file</button>
+        </form>
+        {% if reservations %}
+        <div class="tablebox"><table>
+            <thead><tr><th>Document</th><th>Adhérent</th><th>Site de retrait</th><th>État</th></tr></thead>
+            <tbody>{% for reservation in reservations %}
+                <tr><td>{{ reservation.edition.oeuvre }}</td><td>{{ reservation.adherent }}</td><td>{{ reservation.siteRetrait }}</td>
+                <td>{{ statuts[reservation.statut] }}{% if reservation.statut == 'prete' %} · {{ reservation.limiteRetrait|date('d/m H:i') }}{% endif %}</td></tr>
+            {% endfor %}</tbody>
+        </table></div>
+        {% else %}<p>Aucune réservation active.</p>{% endif %}
+    </section>
+    <section class="section">
+        <h2>Transferts en cours</h2>
+        {% if transferts %}
+        <div class="tablebox"><table>
+            <thead><tr><th>Exemplaire</th><th>Trajet</th><th>Action</th></tr></thead>
+            <tbody>{% for transfert in transferts %}
+                <tr><td>{{ transfert.exemplaire }}</td><td>{{ transfert.siteDepart }} → {{ transfert.siteArrivee }}</td>
+                <td><form action="{{ path('gestion_recevoir', {id: transfert.id}) }}" method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('recevoir-' ~ transfert.id) }}"><button class="small">Confirmer la réception</button>
+                </form></td></tr>
+            {% endfor %}</tbody>
+        </table></div>
+        {% else %}<p>Aucun transfert en cours.</p>{% endif %}
+    </section>
+    {% if horsService %}
+        <section class="section">
+            <h2>Exemplaires hors service</h2>
+            <div class="tablebox"><table>
+                <thead><tr><th>Exemplaire</th><th>État</th><th>Action</th></tr></thead>
+                <tbody>{% for copie in horsService %}
+                    <tr><td>{{ copie }}</td><td>{{ copie.etat == 'perdu' ? 'Perdu' : 'Abîmé' }}</td>
+                    <td><form action="{{ path('gestion_remettre', {id: copie.id}) }}" method="post">
+                        <input type="hidden" name="_token" value="{{ csrf_token('remettre-' ~ copie.id) }}"><button class="small">Remettre en service</button>
+                    </form></td></tr>
+                {% endfor %}</tbody>
+            </table></div>
+        </section>
+    {% endif %}
+{% endblock %}

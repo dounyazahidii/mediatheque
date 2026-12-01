@@ -1,0 +1,7 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+{% block content_title %}Administration des médiathèques{% endblock %}
+{% block main %}
+    <p>Gère le catalogue et les abonnements depuis le menu.</p>
+    <a class="btn btn-primary" href="{{ path('gestion_circulation') }}">Ouvrir le comptoir</a>
+    <a class="btn btn-secondary" href="{{ path('gestion_statistiques') }}">Voir les statistiques</a>
+{% endblock %}

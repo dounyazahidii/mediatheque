@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+{% block title %}Catalogue · Médiathèques{% endblock %}
+{% block body %}
+    {% set types = {'livre': 'Livre', 'bd': 'BD', 'dvd': 'DVD'} %}
+    <section class="hero">
+        <h1>Explorer le catalogue</h1>
+        <p>Cherche un titre, un auteur ou un ISBN dans les deux médiathèques.</p>
+        <form class="search" method="get" action="{{ path('catalogue') }}">
+            <div><label for="q">Recherche</label><input id="q" name="q" type="search" maxlength="100" value="{{ texte }}" placeholder="Titre, auteur ou ISBN"></div>
+            <div>
+                <label for="type">Type de document</label>
+                <select id="type" name="type">
+                    <option value="">Tous les types</option>
+                    {% for valeur, libelle in types %}<option value="{{ valeur }}"{% if type == valeur %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+                </select>
+            </div>
+            <button>Rechercher</button>
+        </form>
+    </section>
+    <section aria-labelledby="resultats">
+        <h2 id="resultats">{{ total }} {{ total == 1 ? 'document' : 'documents' }}</h2>
+        <div class="grid">
+            {% for document in documents %}
+                <article class="card catalog-card">
+                    <small>{{ types[document.typeDocument]|default(document.typeDocument) }}</small>
+                    <h3><a href="{{ path('catalogue_oeuvre', {id: document.id}) }}">{{ document.titre }}</a></h3>
+                </article>
+            {% else %}
+                <p>Aucun document ne correspond à ta recherche.</p>
+            {% endfor %}
+        </div>
+        {% if total > 15 %}
+            <nav class="page-nav" aria-label="Pagination">
+                {% if page > 1 %}<a href="{{ path('catalogue', {q: texte, type: type, page: page - 1}) }}">Précédente</a>{% endif %}
+                <span>Page {{ page }} sur {{ (total / 15)|round(0, 'ceil') }}</span>
+                {% if page * 15 < total %}<a href="{{ path('catalogue', {q: texte, type: type, page: page + 1}) }}">Suivante</a>{% endif %}
+            </nav>
+        {% endif %}
+    </section>
+{% endblock %}

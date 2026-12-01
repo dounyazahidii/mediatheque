@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ oeuvre.titre }} · Médiathèques{% endblock %}
+{% block body %}
+    {% set types = {'livre': 'Livre', 'bd': 'BD', 'dvd': 'DVD'} %}
+    {% set roles = {'auteur': 'Auteur', 'traducteur': 'Traducteur', 'illustrateur': 'Illustrateur'} %}
+    <p><a href="{{ path('catalogue') }}">← Retour au catalogue</a></p>
+    <h1>{{ oeuvre.titre }}</h1>
+    <p class="flag">{{ types[oeuvre.typeDocument]|default(oeuvre.typeDocument) }}</p>
+    <section aria-labelledby="editions">
+        <h2 id="editions">Éditions et disponibilité</h2>
+        <div class="grid">
+            {% for edition in oeuvre.editions %}
+                <article class="card">
+                    <div class="edition-header">
+                        {% if edition.couvertureUrl %}<img class="cover" src="{{ edition.couvertureUrl }}" width="85" height="117" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+                        <div>
+                            <h3>{{ edition.editeur|default('Édition') }}{% if edition.anneePublication %} · {{ edition.anneePublication }}{% endif %}</h3>
+                            {% if edition.isbn %}<p class="muted">ISBN {{ edition.isbn }}</p>{% endif %}
+                        </div>
+                    </div>
+                    <ul class="availability">
+                        {% for contribution in contributions|filter(c => c.edition.id == edition.id) %}
+                            <li>{{ roles[contribution.role]|default(contribution.role) }} · {{ contribution.contributeur.nom }}</li>
+                        {% endfor %}
+                    </ul>
+                    <ul class="availability">
+                        {% for site in copies|filter(s => s.edition_id == edition.id) %}
+                            <li>{{ site.nom }} · {{ site.disponibles }} disponible{{ site.disponibles == 1 ? '' : 's' }}</li>
+                        {% else %}<li>Aucun exemplaire répertorié.</li>{% endfor %}
+                    </ul>
+                    {% if is_granted('ROLE_ADHERENT') and sites is not empty %}
+                        <form class="formrow" method="post" action="{{ path('catalogue_reserver', {id: edition.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reserver-' ~ edition.id) }}">
+                            <div><label for="site-{{ edition.id }}">Site de retrait</label><select id="site-{{ edition.id }}" name="site" required>
+                                {% for site in sites %}<option value="{{ site.id }}">{{ site.nom }}</option>{% endfor %}
+                            </select></div>
+                            <button>Réserver</button>
+                        </form>
+                    {% elseif not app.user %}
+                        <a href="{{ path('connexion') }}">Se connecter pour réserver</a>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p>Aucune édition n’est encore enregistrée.</p>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}
