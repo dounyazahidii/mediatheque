@@ -3,11 +3,33 @@
 namespace App\Entity;
 
 use App\Repository\OeuvreRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OeuvreRepository::class)]
 class Oeuvre
 {
+    /** @var Collection<int, Edition> */
+    #[ORM\OneToMany(targetEntity: Edition::class, mappedBy: 'oeuvre')]
+    private Collection $editions;
+
+    public function __construct()
+    {
+        $this->editions = new ArrayCollection();
+    }
+
+    /** @return Collection<int, Edition> */
+    public function getEditions(): Collection
+    {
+        return $this->editions;
+    }
+
+    public function __toString(): string
+    {
+        return $this->titre ?? '';
+    }
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
