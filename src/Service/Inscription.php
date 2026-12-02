@@ -23,6 +23,10 @@ final class Inscription
 
     public function creer(string $nom, string $email, string $motDePasse, string $role): Compte
     {
+        if (!in_array($role, Compte::rolesInscriptionPublique(), true)) {
+            throw new \DomainException('Ce rôle est réservé à la création de comptes dans l’administration.');
+        }
+
         $compte = (new Compte())->setEmail($email)->setRole($role)->setNomInscription(trim($nom));
         $email = $compte->getEmail();
 

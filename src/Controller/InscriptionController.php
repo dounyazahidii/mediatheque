@@ -44,7 +44,11 @@ final class InscriptionController extends AbstractController
             ])
             ->add('role', ChoiceType::class, [
                 'label' => 'Type de compte',
-                'choices' => Compte::libellesRoles(),
+                'choices' => Compte::rolesInscriptionPublique(),
+                'expanded' => true,
+                'required' => true,
+                'invalid_message' => 'Choisis un type de compte disponible.',
+                'constraints' => [new Assert\NotBlank(message: 'Choisis un type de compte.')],
             ])
             ->add('motDePasse', RepeatedType::class, [
                 'type' => PasswordType::class,

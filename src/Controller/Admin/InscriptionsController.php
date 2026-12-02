@@ -21,7 +21,10 @@ final class InscriptionsController extends AbstractController
     public function index(EntityManagerInterface $em): Response
     {
         return $this->render('admin/inscriptions.html.twig', [
-            'demandes' => $em->getRepository(Compte::class)->findBy(['accesValide' => false], ['id' => 'ASC']),
+            'demandes' => $em->getRepository(Compte::class)->findBy(
+                ['accesValide' => false, 'role' => Compte::BIBLIOTHECAIRE],
+                ['id' => 'ASC'],
+            ),
         ]);
     }
 
@@ -41,7 +44,10 @@ final class InscriptionsController extends AbstractController
 
             return true;
         });
-        $this->addFlash($validee ? 'succes' : 'erreur', $validee ? 'La demande a été validée.' : 'Cette demande a déjà été traitée.');
+        $this->addFlash(
+            $validee ? 'succes' : 'erreur',
+            $validee ? 'La demande a été validée.' : 'Seules les demandes de bibliothécaire en attente peuvent être validées.',
+        );
 
         return $this->redirectToRoute('gestion_inscriptions', [], Response::HTTP_SEE_OTHER);
     }

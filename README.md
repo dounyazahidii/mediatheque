@@ -42,7 +42,7 @@ Mot de passe de la démonstration Docker locale : `Mediatheque-Demo-2026!`. Pour
 
 ### Inscriptions
 
-Le catalogue et la page Connexion donnent accès au formulaire **Inscription**. Un adhérent reçoit la formule Découverte dans la base de démonstration. Une demande de bibliothécaire ou d’administrateur s’affiche dans **Inscriptions à valider** dans l’administration. Le rôle devient disponible après validation et la demande reste consultable avec le compte créé.
+Le catalogue et la page Connexion donnent accès au formulaire **Inscription** pour les adhérents et les bibliothécaires. Un adhérent reçoit la formule Découverte dans la base de démonstration. Un administrateur valide les demandes de bibliothécaire depuis **Inscriptions à valider** et crée les comptes administrateurs depuis **Comptes et rôles**.
 
 ## Tests et documentation
 

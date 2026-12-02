@@ -93,6 +93,12 @@ class Compte implements UserInterface, PasswordAuthenticatedUserInterface
         return ['Adhérent' => self::ADHERENT, 'Bibliothécaire' => self::BIBLIOTHECAIRE, 'Administrateur' => self::ADMIN];
     }
 
+    /** @return array<string, string> */
+    public static function rolesInscriptionPublique(): array
+    {
+        return ['Adhérent' => self::ADHERENT, 'Bibliothécaire' => self::BIBLIOTHECAIRE];
+    }
+
     public function getLibelleRole(): string
     {
         return array_search($this->role, self::libellesRoles(), true) ?: $this->role;
@@ -117,12 +123,16 @@ class Compte implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function soumettreDemande(): void
     {
+        if ($this->role !== self::BIBLIOTHECAIRE) {
+            throw new \DomainException('Seul le rôle bibliothécaire peut faire l’objet d’une demande publique.');
+        }
+
         $this->accesValide = false;
     }
 
     public function validerDemande(): bool
     {
-        if ($this->accesValide || !in_array($this->role, [self::BIBLIOTHECAIRE, self::ADMIN], true)) {
+        if ($this->accesValide || $this->role !== self::BIBLIOTHECAIRE) {
             return false;
         }
 

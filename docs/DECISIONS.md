@@ -21,5 +21,5 @@
 
 ## 2 décembre 2026 · Inscription et recherche
 
-- Le formulaire public permet de demander chacun des trois rôles. Le compte adhérent est ouvert immédiatement. Les comptes bibliothécaire et administrateur attendent la validation d’un administrateur en place avant de recevoir leurs droits.
+- Le formulaire public propose les rôles adhérent et bibliothécaire. Le compte adhérent est ouvert immédiatement. Un administrateur en place vérifie les demandes de bibliothécaire avant de leur attribuer leurs droits. Les comptes administrateurs se créent dans l’administration.
 - Le catalogue peut être filtré par site et par disponibilité immédiate. Une même règle de disponibilité alimente la recherche et la fiche du document.
