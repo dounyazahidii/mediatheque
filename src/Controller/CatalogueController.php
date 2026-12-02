@@ -8,6 +8,7 @@ use App\Entity\Compte;
 use App\Entity\Edition;
 use App\Entity\Oeuvre;
 use App\Entity\Site;
+use App\Repository\Catalogue;
 use App\Service\Circulation;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,51 +20,28 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class CatalogueController extends AbstractController
 {
     #[Route('/', name: 'catalogue', methods: ['GET'])]
-    public function catalogue(Request $request, EntityManagerInterface $em): Response
+    public function catalogue(Request $request, EntityManagerInterface $em, Catalogue $catalogue): Response
     {
         $texte = mb_substr(trim($request->query->getString('q')), 0, 100);
         $type = $request->query->getString('type');
+        $type = in_array($type, ['livre', 'bd', 'dvd'], true) ? $type : '';
+        $site = max(0, $request->query->getInt('site'));
+        $dispo = $request->query->getBoolean('dispo');
         $page = max(1, min(1000, $request->query->getInt('page', 1)));
 
-        $query = $em->createQueryBuilder()->select('o')->from(Oeuvre::class, 'o');
-        if ($texte !== '') {
-            $query->andWhere('o.titre LIKE :texte OR EXISTS (
-                SELECT e.id FROM App\Entity\Edition e
-                LEFT JOIN App\Entity\Contribution c WITH c.edition = e
-                LEFT JOIN c.contributeur personne
-                WHERE e.oeuvre = o AND (e.isbn = :isbn OR personne.nom LIKE :texte)
-            )')->setParameter('texte', '%'.$texte.'%')->setParameter('isbn', preg_replace('/[\s-]/', '', $texte));
-        }
-        if (in_array($type, ['livre', 'bd', 'dvd'], true)) {
-            $query->andWhere('o.typeDocument = :type')->setParameter('type', $type);
-        }
-
-        $total = (int) (clone $query)->select('COUNT(o.id)')->getQuery()->getSingleScalarResult();
-        $page = min($page, max(1, (int) ceil($total / 15)));
-        $documents = $query->orderBy('o.titre', 'ASC')->addOrderBy('o.id', 'ASC')
-            ->setFirstResult(($page - 1) * 15)->setMaxResults(15)->getQuery()->getResult();
-
-        return $this->render('catalogue/index.html.twig', compact('documents', 'texte', 'type', 'total', 'page'));
+        return $this->render('catalogue/index.html.twig', $catalogue->chercher($texte, $type, $site, $dispo, $page) + [
+            'filtres' => ['q' => $texte, 'type' => $type, 'site' => $site, 'dispo' => $dispo ? 1 : null],
+            'sites' => $em->getRepository(Site::class)->findBy([], ['nom' => 'ASC']),
+            'parPage' => Catalogue::PAR_PAGE,
+        ]);
     }
 
     #[Route('/catalogue/{id<\d+>}', name: 'catalogue_oeuvre', methods: ['GET'])]
-    public function oeuvre(Oeuvre $oeuvre, EntityManagerInterface $em): Response
+    public function oeuvre(Oeuvre $oeuvre, EntityManagerInterface $em, Catalogue $catalogue): Response
     {
-        $copies = $em->getConnection()->fetchAllAssociative(
-            "SELECT x.edition_id, s.nom, SUM(CASE WHEN x.etat = 'bon'
-                AND NOT EXISTS (SELECT 1 FROM pret p WHERE p.exemplaire_id = x.id AND p.date_retour_effective IS NULL)
-                AND NOT EXISTS (SELECT 1 FROM transfert t WHERE t.exemplaire_id = x.id AND t.recu_le IS NULL)
-                AND NOT EXISTS (SELECT 1 FROM reservation r WHERE r.exemplaire_id = x.id AND
-                    (r.statut = 'transfert' OR (r.statut = 'prete' AND r.limite_retrait > UTC_TIMESTAMP())))
-                THEN 1 ELSE 0 END) AS disponibles
-            FROM exemplaire x JOIN edition e ON e.id = x.edition_id JOIN site s ON s.id = x.site_id
-            WHERE e.oeuvre_id = ? GROUP BY x.edition_id, s.id, s.nom ORDER BY s.nom",
-            [$oeuvre->getId()],
-        );
-
         return $this->render('catalogue/oeuvre.html.twig', [
             'oeuvre' => $oeuvre,
-            'copies' => $copies,
+            'copies' => $catalogue->parEdition([$oeuvre->getId()]),
             'sites' => $em->getRepository(Site::class)->findBy([], ['nom' => 'ASC']),
             'contributions' => $em->createQueryBuilder()
                 ->select('c', 'p', 'e')->from(\App\Entity\Contribution::class, 'c')

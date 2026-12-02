@@ -18,3 +18,8 @@
 
 - La préparation Windows, le dépôt et les premières entités ont été réalisés avec un accompagnement pas à pas. L’agent a ensuite pris en charge le reste de l’implémentation et les vérifications à la demande de la candidate.
 - Les tests de circulation utilisent une base MySQL de test. Les tests Open Library simulent les réponses du fournisseur pour couvrir le lot, l’ISBN invalide et l’indisponibilité du service.
+
+## 2 décembre 2026 · Inscription et recherche
+
+- Le formulaire public permet de demander chacun des trois rôles. Le compte adhérent est ouvert immédiatement. Les comptes bibliothécaire et administrateur attendent la validation d’un administrateur en place avant de recevoir leurs droits.
+- Le catalogue peut être filtré par site et par disponibilité immédiate. Une même règle de disponibilité alimente la recherche et la fiche du document.

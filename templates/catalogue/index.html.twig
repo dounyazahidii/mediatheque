@@ -6,14 +6,22 @@
         <h1>Explorer le catalogue</h1>
         <p>Cherche un titre, un auteur ou un ISBN dans les deux médiathèques.</p>
         <form class="search" method="get" action="{{ path('catalogue') }}">
-            <div><label for="q">Recherche</label><input id="q" name="q" type="search" maxlength="100" value="{{ texte }}" placeholder="Titre, auteur ou ISBN"></div>
+            <div><label for="q">Recherche</label><input id="q" name="q" type="search" maxlength="100" value="{{ filtres.q }}" placeholder="Titre, auteur ou ISBN"></div>
             <div>
                 <label for="type">Type de document</label>
                 <select id="type" name="type">
                     <option value="">Tous les types</option>
-                    {% for valeur, libelle in types %}<option value="{{ valeur }}"{% if type == valeur %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+                    {% for valeur, libelle in types %}<option value="{{ valeur }}"{% if filtres.type == valeur %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
                 </select>
             </div>
+            <div>
+                <label for="site">Médiathèque</label>
+                <select id="site" name="site">
+                    <option value="0">Les deux sites</option>
+                    {% for site in sites %}<option value="{{ site.id }}"{% if filtres.site == site.id %} selected{% endif %}>{{ site.nom }}</option>{% endfor %}
+                </select>
+            </div>
+            <label class="check"><input type="checkbox" name="dispo" value="1"{% if filtres.dispo %} checked{% endif %}> Disponibles maintenant</label>
             <button>Rechercher</button>
         </form>
     </section>
@@ -22,18 +30,33 @@
         <div class="grid">
             {% for document in documents %}
                 <article class="card catalog-card">
-                    <small>{{ types[document.typeDocument]|default(document.typeDocument) }}</small>
-                    <h3><a href="{{ path('catalogue_oeuvre', {id: document.id}) }}">{{ document.titre }}</a></h3>
+                    {% if document.couverture %}
+                        <img class="catalog-cover" src="{{ document.couverture }}" alt="" width="76" height="105" loading="lazy" referrerpolicy="no-referrer">
+                    {% else %}
+                        <div class="catalog-cover catalog-cover-placeholder cover-{{ document.type_document }}" aria-hidden="true">
+                            {{ types[document.type_document]|default('Document') }}
+                        </div>
+                    {% endif %}
+                    <div class="catalog-body">
+                        <small>{{ types[document.type_document]|default(document.type_document) }}</small>
+                        <h3><a href="{{ path('catalogue_oeuvre', {id: document.id}) }}">{{ document.titre }}</a></h3>
+                        {% if document.auteurs %}<p class="catalog-author">{{ document.auteurs|join(', ') }}</p>{% endif %}
+                        {% if document.sitesDisponibles %}
+                            <p class="catalog-availability">Disponible · {{ document.sitesDisponibles|join(', ') }}</p>
+                        {% else %}
+                            <p class="catalog-availability muted">{{ filtres.site ? 'Indisponible sur ce site' : 'Indisponible actuellement' }}</p>
+                        {% endif %}
+                    </div>
                 </article>
             {% else %}
-                <p>Aucun document ne correspond à ta recherche.</p>
+                <p>Aucun document ne correspond à ta recherche. <a href="{{ path('catalogue') }}">Effacer les filtres</a>.</p>
             {% endfor %}
         </div>
-        {% if total > 15 %}
+        {% if total > parPage %}
             <nav class="page-nav" aria-label="Pagination">
-                {% if page > 1 %}<a href="{{ path('catalogue', {q: texte, type: type, page: page - 1}) }}">Précédente</a>{% endif %}
-                <span>Page {{ page }} sur {{ (total / 15)|round(0, 'ceil') }}</span>
-                {% if page * 15 < total %}<a href="{{ path('catalogue', {q: texte, type: type, page: page + 1}) }}">Suivante</a>{% endif %}
+                {% if page > 1 %}<a href="{{ path('catalogue', filtres|merge({page: page - 1})) }}">Précédente</a>{% endif %}
+                <span>Page {{ page }} sur {{ (total / parPage)|round(0, 'ceil') }}</span>
+                {% if page * parPage < total %}<a href="{{ path('catalogue', filtres|merge({page: page + 1})) }}">Suivante</a>{% endif %}
             </nav>
         {% endif %}
     </section>

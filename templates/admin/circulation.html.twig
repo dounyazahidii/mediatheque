@@ -4,7 +4,29 @@
     {% set statuts = {'attente': 'En attente', 'transfert': 'En transfert', 'prete': 'Prête au retrait'} %}
     <h1>Comptoir</h1>
     <p><a href="{{ path('admin') }}">Administration</a> · <a href="{{ path('gestion_statistiques') }}">Statistiques</a></p>
-    <div class="grid">
+    {% if is_granted('ROLE_ADMIN') %}<p><a href="{{ path('gestion_inscriptions') }}">Inscriptions à valider</a></p>{% endif %}
+    <nav class="grid counter-summary" aria-label="Actions du comptoir">
+        <a class="card" href="{{ path('gestion_circulation', {retard: 1}) }}#comptoir-prets"><strong>{{ nombreRetards }}</strong> Retours en retard</a>
+        <a class="card" href="#comptoir-reservations"><strong>{{ nombrePretes }}</strong> Réservations prêtes</a>
+        <a class="card" href="#comptoir-transferts"><strong>{{ transferts|length }}</strong> Transferts à réceptionner</a>
+    </nav>
+    <section class="card section" aria-labelledby="recherche-copie">
+        <h2 id="recherche-copie">Retrouver un exemplaire</h2>
+        <form class="search" method="get" action="{{ path('gestion_circulation') }}">
+            <div><label for="code-inventaire">Code d’inventaire</label>
+                <input id="code-inventaire" name="code" type="search" maxlength="45" value="{{ code }}" placeholder="MED-0001-A" required>
+            </div>
+            <button>Rechercher</button>
+            {% if code %}<a href="{{ path('gestion_circulation') }}">Effacer</a>{% endif %}
+        </form>
+        {% if copieRecherchee %}
+            <p class="search-result"><strong>{{ copieRecherchee }}</strong> · {{ copieRecherchee.site.nom }}
+                {% if copieRecherchee.etat != 'bon' %} · Hors service{% endif %}</p>
+        {% elseif code %}
+            <p class="search-result">Aucun exemplaire trouvé pour ce code.</p>
+        {% endif %}
+    </section>
+    <div class="grid section">
         <section class="card">
             <h2>Nouveau prêt</h2>
             <form method="post" action="{{ path('gestion_preter') }}">
@@ -15,7 +37,7 @@
                 </select></div>
                 <div class="field"><label for="pret-copie">Exemplaire</label><select id="pret-copie" name="exemplaire" required>
                     <option value="">Choisir une copie</option>
-                    {% for copie in exemplaires %}<option value="{{ copie.id }}">{{ copie }} · {{ copie.site.nom }}</option>{% endfor %}
+                    {% for copie in exemplaires %}<option value="{{ copie.id }}"{% if copieRecherchee and copie.id == copieRecherchee.id %} selected{% endif %}>{{ copie }} · {{ copie.site.nom }}</option>{% endfor %}
                 </select></div>
                 <button>Enregistrer le prêt</button>
             </form>
@@ -36,13 +58,14 @@
             </form>
         </section>
     </div>
-    <section class="section">
-        <h2>Prêts en cours</h2>
+    <section class="section" id="comptoir-prets">
+        <h2>{{ retard ? 'Prêts en retard' : 'Prêts en cours' }}</h2>
+        {% if retard or code %}<p><a href="{{ path('gestion_circulation') }}#comptoir-prets">Afficher tous les prêts en cours</a></p>{% endif %}
         {% if prets %}
         <div class="tablebox"><table>
             <thead><tr><th>Exemplaire</th><th>Adhérent</th><th>Retour prévu</th><th colspan="2">Actions</th></tr></thead>
             <tbody>{% for pret in prets %}
-                <tr><td>{{ pret.exemplaire }}</td><td>{{ pret.adherent }}</td><td>{{ pret.dateRetourPrevue|date('d/m/Y') }}</td>
+                <tr><td>{{ pret.exemplaire }}</td><td>{{ pret.adherent }}</td><td>{{ pret.dateRetourPrevue|date('d/m/Y') }}{% if pret.dateRetourPrevue < maintenant %} <span class="flag">En retard</span>{% endif %}</td>
                 <td><form class="inline" action="{{ path('gestion_cloturer', {id: pret.id}) }}" method="post">
                     <input type="hidden" name="_token" value="{{ csrf_token('cloturer-' ~ pret.id) }}">
                     <select name="issue" aria-label="Issue du prêt {{ pret.id }}"><option value="retour">Rendu en bon état</option><option value="abime">Rendu abîmé</option><option value="perdu">Perdu</option></select>
@@ -53,9 +76,9 @@
                 </form></td></tr>
             {% endfor %}</tbody>
         </table></div>
-        {% else %}<p>Aucun prêt en cours.</p>{% endif %}
+        {% else %}<p>{{ retard ? 'Aucun prêt en retard.' : (code ? 'Aucun prêt en cours pour cet exemplaire.' : 'Aucun prêt en cours.') }}</p>{% endif %}
     </section>
-    <section class="section">
+    <section class="section" id="comptoir-reservations">
         <h2>Réservations actives</h2>
         <form action="{{ path('gestion_actualiser') }}" method="post" class="field">
             <input type="hidden" name="_token" value="{{ csrf_token('actualiser') }}"><button class="small secondary">Actualiser la file</button>
@@ -70,7 +93,7 @@
         </table></div>
         {% else %}<p>Aucune réservation active.</p>{% endif %}
     </section>
-    <section class="section">
+    <section class="section" id="comptoir-transferts">
         <h2>Transferts en cours</h2>
         {% if transferts %}
         <div class="tablebox"><table>

@@ -14,7 +14,7 @@ L’application gère un catalogue partagé entre deux médiathèques. Les bibli
 | `Contribution` | Le rôle d’une personne dans une édition | Contributeur, édition, rôle (auteur, traducteur ou illustrateur) |
 | `FormuleAbonnement` | Les conditions de prêt d’un abonnement | Nom, nombre maximal de prêts en cours, durée de prêt en jours |
 | `Adherent` | Une personne inscrite au réseau | Nom, e-mail, formule d’abonnement, date de fin d’abonnement |
-| `Compte` | L’accès à l’application selon le rôle | E-mail unique, mot de passe haché, rôle, fiche d’adhérent pour un compte lecteur |
+| `Compte` | L’accès à l’application selon le rôle | E-mail unique, mot de passe haché, rôle, état de validation, fiche d’adhérent pour un compte lecteur |
 | `Pret` | L’emprunt d’un exemplaire par un adhérent | Adhérent, exemplaire, dates de prêt, de retour prévu et de retour effectif, statut, pénalité éventuelle |
 | `Reservation` | Une demande d’emprunt placée dans une file d’attente | Adhérent, édition, site de retrait, date de demande, statut, exemplaire attribué et date limite de retrait si disponibles |
 | `Transfert` | Le déplacement d’un exemplaire entre deux sites | Exemplaire, site de départ, site d’arrivée, dates de départ et d’arrivée, statut |

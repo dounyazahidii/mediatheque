@@ -12,6 +12,8 @@ use App\Entity\Site;
 use App\Entity\Transfert;
 use App\Service\Circulation;
 use Doctrine\ORM\EntityManagerInterface;
+use DateTimeImmutable;
+use DateTimeZone;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,18 +25,37 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class CirculationController extends AbstractController
 {
     #[Route('', name: 'gestion_circulation', methods: ['GET'])]
-    public function index(EntityManagerInterface $em): Response
+    public function index(Request $request, EntityManagerInterface $em): Response
     {
+        $code = mb_substr(trim($request->query->getString('code')), 0, 45);
+        $retard = $request->query->getBoolean('retard');
+        $exemplaires = $em->getRepository(Exemplaire::class);
+        $copieRecherchee = $code === '' ? null : $exemplaires->findOneBy(['codeInventaire' => $code]);
+        $maintenant = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $prets = $em->getRepository(Pret::class)->findBy(['dateRetourEffective' => null], ['dateRetourPrevue' => 'ASC']);
+        $transferts = $em->getRepository(Transfert::class)->findBy(['recuLe' => null], ['departLe' => 'ASC']);
+        $reservations = $em->getRepository(Reservation::class)->findBy(
+            ['statut' => [Reservation::ATTENTE, Reservation::TRANSFERT, Reservation::PRETE]], ['demandeeLe' => 'ASC'],
+        );
+        $retards = array_filter($prets, static fn (Pret $pret) => $pret->getDateRetourPrevue() < $maintenant);
+        $pretes = array_filter($reservations, static fn (Reservation $reservation) =>
+            $reservation->getStatut() === Reservation::PRETE && $reservation->getLimiteRetrait() > $maintenant);
+
         return $this->render('admin/circulation.html.twig', [
             'adherents' => $em->getRepository(Adherent::class)->findBy([], ['nom' => 'ASC']),
-            'exemplaires' => $em->getRepository(Exemplaire::class)->findBy(['etat' => Exemplaire::BON], ['codeInventaire' => 'ASC']),
-            'horsService' => $em->getRepository(Exemplaire::class)->findBy(['etat' => [Exemplaire::ABIME, Exemplaire::PERDU]], ['codeInventaire' => 'ASC']),
+            'exemplaires' => $exemplaires->findBy(['etat' => Exemplaire::BON], ['codeInventaire' => 'ASC']),
+            'horsService' => $exemplaires->findBy(['etat' => [Exemplaire::ABIME, Exemplaire::PERDU]], ['codeInventaire' => 'ASC']),
             'sites' => $em->getRepository(Site::class)->findBy([], ['nom' => 'ASC']),
-            'prets' => $em->getRepository(Pret::class)->findBy(['dateRetourEffective' => null], ['dateRetourPrevue' => 'ASC']),
-            'transferts' => $em->getRepository(Transfert::class)->findBy(['recuLe' => null], ['departLe' => 'ASC']),
-            'reservations' => $em->getRepository(Reservation::class)->findBy(
-                ['statut' => [Reservation::ATTENTE, Reservation::TRANSFERT, Reservation::PRETE]], ['demandeeLe' => 'ASC'],
-            ),
+            'prets' => array_filter($retard ? $retards : $prets, static fn (Pret $pret) =>
+                $code === '' || $copieRecherchee === $pret->getExemplaire()),
+            'transferts' => $transferts,
+            'reservations' => $reservations,
+            'code' => $code,
+            'copieRecherchee' => $copieRecherchee,
+            'retard' => $retard,
+            'nombreRetards' => count($retards),
+            'nombrePretes' => count($pretes),
+            'maintenant' => $maintenant,
         ]);
     }
 

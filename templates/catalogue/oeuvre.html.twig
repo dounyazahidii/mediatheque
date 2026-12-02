@@ -23,6 +23,7 @@
                             <li>{{ roles[contribution.role]|default(contribution.role) }} · {{ contribution.contributeur.nom }}</li>
                         {% endfor %}
                     </ul>
+                    {% set disponibilites = copies|filter(s => s.edition_id == edition.id and s.disponibles > 0) %}
                     <ul class="availability">
                         {% for site in copies|filter(s => s.edition_id == edition.id) %}
                             <li>{{ site.nom }} · {{ site.disponibles }} disponible{{ site.disponibles == 1 ? '' : 's' }}</li>
@@ -32,12 +33,15 @@
                         <form class="formrow" method="post" action="{{ path('catalogue_reserver', {id: edition.id}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('reserver-' ~ edition.id) }}">
                             <div><label for="site-{{ edition.id }}">Site de retrait</label><select id="site-{{ edition.id }}" name="site" required>
-                                {% for site in sites %}<option value="{{ site.id }}">{{ site.nom }}</option>{% endfor %}
+                                {% for site in sites %}
+                                    {% set surPlace = disponibilites|filter(copie => copie.site_id == site.id) %}
+                                    <option value="{{ site.id }}">{{ site.nom }}{% if surPlace %} · disponible sur place{% elseif disponibilites %} · transfert possible{% endif %}</option>
+                                {% endfor %}
                             </select></div>
                             <button>Réserver</button>
                         </form>
                     {% elseif not app.user %}
-                        <a href="{{ path('connexion') }}">Se connecter pour réserver</a>
+                        <a href="{{ path('connexion') }}">Se connecter pour réserver</a> · <a href="{{ path('inscription') }}">Créer un compte</a>
                     {% endif %}
                 </article>
             {% else %}

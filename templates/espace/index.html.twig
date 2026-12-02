@@ -4,7 +4,15 @@
     {% set statuts = {'attente': 'En attente', 'transfert': 'En transfert', 'prete': 'Prête au retrait', 'honoree': 'Retirée', 'expiree': 'Expirée', 'annulee': 'Annulée'} %}
     <h1>Mon espace</h1>
     <p>{{ adherent.nom }} · {{ adherent.formule.nom }} · Abonnement jusqu’au {{ adherent.finAbonnement|date('d/m/Y') }}</p>
-    <section class="section">
+    {% if actifs %}
+        {% set prochain = actifs|first %}
+        <div class="card">
+            <h2>Prochain retour</h2>
+            <p>{{ prochain.exemplaire.edition.oeuvre.titre }} · {{ prochain.dateRetourPrevue|date('d/m/Y') }}</p>
+            <a href="#mes-prets">Voir mes prêts</a>
+        </div>
+    {% endif %}
+    <section class="section" id="mes-prets">
         <h2>Prêts en cours</h2>
         {% if actifs %}
         <div class="tablebox"><table>
@@ -28,7 +36,20 @@
             <tbody>
             {% for reservation in reservations %}
                 <tr><td>{{ reservation.edition.oeuvre.titre }}</td><td>{{ reservation.siteRetrait.nom }}</td>
-                <td>{{ statuts[reservation.statut] }}{% if reservation.statut == 'prete' %} jusqu’au {{ reservation.limiteRetrait|date('d/m à H:i') }}{% endif %}</td>
+                <td>
+                    {% if reservation.statut in ['attente', 'transfert', 'prete'] %}
+                        <ol class="steps" aria-label="Suivi de la réservation">
+                            <li{% if reservation.statut == 'attente' %} aria-current="step"{% endif %}>En attente</li>
+                            {% if reservation.statut != 'prete' %}
+                                <li{% if reservation.statut == 'transfert' %} aria-current="step"{% endif %}>{{ reservation.statut == 'transfert' ? 'En transfert' : 'Transfert si nécessaire' }}</li>
+                            {% endif %}
+                            <li{% if reservation.statut == 'prete' %} aria-current="step"{% endif %}>Prête au retrait</li>
+                        </ol>
+                        {% if reservation.statut == 'prete' %}<strong>À retirer avant le {{ reservation.limiteRetrait|date('d/m à H:i') }}</strong>{% endif %}
+                    {% else %}
+                        {{ statuts[reservation.statut] }}
+                    {% endif %}
+                </td>
                 <td>{% if reservation.statut in ['attente', 'transfert', 'prete'] %}<form method="post" action="{{ path('espace_annuler', {id: reservation.id}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('annuler-' ~ reservation.id) }}"><button class="small secondary">Annuler</button>
                 </form>{% else %}—{% endif %}</td></tr>

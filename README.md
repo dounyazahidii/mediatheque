@@ -40,6 +40,10 @@ Mot de passe de la démonstration Docker locale : `Mediatheque-Demo-2026!`. Pour
 4. Utiliser le compte administrateur pour gérer les comptes et les formules. Les statistiques donnent le classement des œuvres et les prêts par exemplaire.
 5. Tester l’import avec l’ISBN `9780140328721`. La réponse dépend des notices et de l’accès à Open Library.
 
+### Inscriptions
+
+Le catalogue et la page Connexion donnent accès au formulaire **Inscription**. Un adhérent reçoit la formule Découverte dans la base de démonstration. Une demande de bibliothécaire ou d’administrateur s’affiche dans **Inscriptions à valider** dans l’administration. Le rôle devient disponible après validation et la demande reste consultable avec le compte créé.
+
 ## Tests et documentation
 
 Les tests de circulation utilisent une base MySQL séparée. L’intégration ISBN est testée avec des réponses HTTP simulées. Les commandes sont dans [le guide d’installation](INSTALL.md#tests-automatisés).
