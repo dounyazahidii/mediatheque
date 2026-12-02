@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+{% block title %}Inscriptions à valider · Médiathèques{% endblock %}
+{% block body %}
+    <h1>Inscriptions à valider</h1>
+    <p>Vérifie l’identité de la personne et le rôle demandé avant de valider son accès.</p>
+    {% if demandes %}
+        <div class="tablebox"><table>
+            <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle demandé</th><th>Action</th></tr></thead>
+            <tbody>{% for demande in demandes %}
+                <tr><td>{{ demande.nomInscription }}</td><td>{{ demande.email }}</td><td>{{ demande.libelleRole }}</td>
+                    <td><form method="post" action="{{ path('gestion_inscription_valider', {id: demande.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('valider-' ~ demande.id) }}">
+                        <button class="small">Valider l’accès</button>
+                    </form></td></tr>
+            {% endfor %}</tbody>
+        </table></div>
+    {% else %}<p>Aucune demande en attente.</p>{% endif %}
+{% endblock %}

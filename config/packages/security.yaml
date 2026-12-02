@@ -25,6 +25,7 @@ security:
                 target: catalogue
                 enable_csrf: true
     access_control:
+        - { path: ^/gestion/inscriptions(/|$), roles: ROLE_ADMIN }
         - { path: ^/admin/(compte|formule-abonnement)(/|$), roles: ROLE_ADMIN }
         - { path: ^/(admin|gestion)(/|$), roles: ROLE_BIBLIOTHECAIRE }
         - { path: ^/mon-espace(/|$), roles: ROLE_ADHERENT }

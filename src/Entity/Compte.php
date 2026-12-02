@@ -30,6 +30,12 @@ class Compte implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 24)]
     private string $role = self::ADHERENT;
 
+    #[ORM\Column(options: ['default' => true])]
+    private bool $accesValide = true;
+
+    #[ORM\Column(length: 150, nullable: true)]
+    private ?string $nomInscription = null;
+
     #[ORM\Column]
     private string $password = '';
 
@@ -78,7 +84,51 @@ class Compte implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getRoles(): array
     {
-        return [$this->role];
+        return $this->accesValide ? [$this->role] : [];
+    }
+
+    /** @return array<string, string> */
+    public static function libellesRoles(): array
+    {
+        return ['Adhérent' => self::ADHERENT, 'Bibliothécaire' => self::BIBLIOTHECAIRE, 'Administrateur' => self::ADMIN];
+    }
+
+    public function getLibelleRole(): string
+    {
+        return array_search($this->role, self::libellesRoles(), true) ?: $this->role;
+    }
+
+    public function getNomInscription(): ?string
+    {
+        return $this->nomInscription;
+    }
+
+    public function setNomInscription(string $nom): self
+    {
+        $this->nomInscription = $nom;
+
+        return $this;
+    }
+
+    public function isAccesValide(): bool
+    {
+        return $this->accesValide;
+    }
+
+    public function soumettreDemande(): void
+    {
+        $this->accesValide = false;
+    }
+
+    public function validerDemande(): bool
+    {
+        if ($this->accesValide || !in_array($this->role, [self::BIBLIOTHECAIRE, self::ADMIN], true)) {
+            return false;
+        }
+
+        $this->accesValide = true;
+
+        return true;
     }
 
     public function getPassword(): string

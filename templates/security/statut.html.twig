@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+{% block title %}Ma demande · Médiathèques{% endblock %}
+{% block body %}
+    <section class="card readable">
+        <p class="flag">En attente de validation</p>
+        <h1>Ma demande</h1>
+        <p>Rôle demandé · {{ compte.libelleRole }}</p>
+        <p>L’équipe vérifiera ta demande avant d’activer les fonctionnalités de ce rôle. Tu peux consulter le catalogue pendant ce délai.</p>
+        <a href="{{ path('catalogue') }}">Explorer le catalogue</a>
+    </section>
+{% endblock %}

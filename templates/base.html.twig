@@ -18,12 +18,14 @@
                 <a href="{{ path('admin') }}">Administration</a>
             {% endif %}
             {% if app.user %}
+                {% if not app.user.accesValide %}<a href="{{ path('inscription_statut') }}">Ma demande</a>{% endif %}
                 <form method="post" action="{{ path('deconnexion') }}">
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
                     <button class="link-button">Déconnexion</button>
                 </form>
             {% else %}
                 <a href="{{ path('connexion') }}">Connexion</a>
+                <a class="button small" href="{{ path('inscription') }}">Inscription</a>
             {% endif %}
         </nav>
     </div>

@@ -39,6 +39,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToRoute('Catalogue public', 'fa fa-arrow-left', 'catalogue');
         yield MenuItem::linkToRoute('Prêts et réservations', 'fa fa-arrow-right-arrow-left', 'gestion_circulation');
         yield MenuItem::linkToRoute('Statistiques', 'fa fa-chart-bar', 'gestion_statistiques');
+        yield MenuItem::linkToRoute('Inscriptions à valider', 'fa fa-user-check', 'gestion_inscriptions')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkToRoute('Importer des ISBN', 'fa fa-file-import', 'gestion_import');
         yield MenuItem::section('Catalogue et abonnements');
         yield MenuItem::linkToCrud('Œuvres', 'fa fa-book', Oeuvre::class);

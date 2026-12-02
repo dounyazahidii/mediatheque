@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% block title %}Inscription · Médiathèques{% endblock %}
+{% block body %}
+    <section class="readable">
+        <h1>Créer un compte</h1>
+        <p>Les adhérents peuvent réserver après leur inscription. L’équipe valide les demandes de bibliothécaire et d’administrateur.</p>
+        {{ form_start(inscription, {attr: {class: 'card signup-form'}}) }}
+            {{ form_errors(inscription) }}
+            {{ form_row(inscription.nom) }}
+            {{ form_row(inscription.email) }}
+            {{ form_row(inscription.role) }}
+            <p class="muted">Choisis un mot de passe de 12 caractères ou plus.</p>
+            {{ form_errors(inscription.motDePasse) }}
+            {{ form_row(inscription.motDePasse.first) }}
+            {{ form_row(inscription.motDePasse.second) }}
+            <button>Créer mon compte</button>
+        {{ form_end(inscription) }}
+        <p class="section">Tu as déjà un compte ? <a href="{{ path('connexion') }}">Connecte-toi</a>.</p>
+    </section>
+{% endblock %}
