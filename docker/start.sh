@@ -10,6 +10,7 @@ if [ -z "${APP_SECRET:-}" ]; then
     export APP_SECRET
 fi
 
+php bin/console cache:clear --no-interaction
 php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 php bin/console app:demo:charger --no-interaction
 php bin/console assets:install public --no-interaction
