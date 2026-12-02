@@ -13,3 +13,10 @@
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+/.idea/
+/config/reference.php
+/.playwright-cli/
+/playwright-report/
+/test-results/
+/playwright/.auth/

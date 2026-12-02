@@ -7,3 +7,8 @@ tests
 .env*.local
 .env.local.php
 .env.test
+.playwright-cli
+playwright-report
+test-results
+playwright/.auth
+public/bundles

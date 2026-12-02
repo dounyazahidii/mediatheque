@@ -1,4 +1,17 @@
 services:
+    credentials:
+        image: php:8.4-cli-alpine
+        entrypoint: ["/bin/sh", "-ec"]
+        command:
+            - |
+                umask 077
+                if [ ! -s /credentials/mysql ]; then
+                    php -r 'echo bin2hex(random_bytes(24));' > /credentials/mysql.new
+                    mv /credentials/mysql.new /credentials/mysql
+                fi
+        volumes:
+            - db_credentials:/credentials
+        network_mode: none
     app:
         build: .
         ports:
@@ -7,10 +20,10 @@ services:
             APP_ENV: prod
             APP_DEBUG: "0"
             APP_SECRET: "${PFE_APP_SECRET:-}"
-            DATABASE_URL: "mysql://mediatheque_app:${PFE_DB_PASSWORD:-pfe-demo-local-db}@database:3306/mediatheque?charset=utf8mb4"
-            DEMO_PASSWORD: "${PFE_DEMO_PASSWORD:-Mediatheque-Demo-2026!}"
+            DATABASE_PASSWORD_FILE: /credentials/mysql
         volumes:
             - app_var:/var/www/html/var
+            - db_credentials:/credentials:ro
         depends_on:
             database:
                 condition: service_healthy
@@ -19,10 +32,14 @@ services:
         environment:
             MYSQL_DATABASE: mediatheque
             MYSQL_USER: mediatheque_app
-            MYSQL_PASSWORD: "${PFE_DB_PASSWORD:-pfe-demo-local-db}"
+            MYSQL_PASSWORD_FILE: /credentials/mysql
             MYSQL_RANDOM_ROOT_PASSWORD: "yes"
         volumes:
             - mysql_data:/var/lib/mysql
+            - db_credentials:/credentials:ro
+        depends_on:
+            credentials:
+                condition: service_completed_successfully
         healthcheck:
             test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
             interval: 3s
@@ -31,3 +48,4 @@ services:
 volumes:
     app_var:
     mysql_data:
+    db_credentials:

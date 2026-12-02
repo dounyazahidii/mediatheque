@@ -20,7 +20,7 @@ Ouvrir [le catalogue local](http://localhost:8080). Au premier lancement, l’ap
 | Bibliothécaire | biblio@mediatheque.test |
 | Administrateur | admin@mediatheque.test |
 
-Mot de passe de la démonstration Docker locale : `Mediatheque-Demo-2026!`. Pour un lancement PHP natif, utiliser la valeur de `DEMO_PASSWORD` choisie lors du chargement des données.
+Docker génère le mot de passe de ces comptes au premier lancement. Pour l’afficher dans ton terminal, lance `docker compose exec -T app cat var/.demo-password`. Pour un lancement PHP natif, utilise le mot de passe choisi dans `DEMO_PASSWORD`.
 
 ## Fonctionnalités
 
@@ -34,11 +34,11 @@ Mot de passe de la démonstration Docker locale : `Mediatheque-Demo-2026!`. Pour
 
 ### Parcours de démonstration
 
-1. Dans le catalogue, filtrer sur Livre, BD ou DVD et consulter la disponibilité d’une édition par site.
-2. Se connecter en tant qu’adhérent, réserver une édition et choisir le site de retrait. Consulter la demande dans **Mon espace**.
-3. Se connecter en tant que bibliothécaire et ouvrir **Comptoir**. Enregistrer ou clôturer un prêt. Pour une réservation nécessitant un transfert, confirmer la réception.
-4. Utiliser le compte administrateur pour gérer les comptes et les formules. Les statistiques donnent le classement des œuvres et les prêts par exemplaire.
-5. Tester l’import avec l’ISBN `9780140328721`. La réponse dépend des notices et de l’accès à Open Library.
+1. Se connecter en tant qu’adhérent. Dans le catalogue, chercher **Au fil du Souss**. Sur une démonstration neuve, l’exemplaire `MED-0001-A` est disponible à Talborjt.
+2. Réserver l’édition pour un retrait à la **Médiathèque du Centre**. Dans **Mon espace**, la réservation apparaît **En transfert**.
+3. Se connecter en tant que bibliothécaire. Dans **Comptoir → Transferts en cours**, confirmer la réception de `MED-0001-A`. La réservation apparaît **Prête au retrait** dans l’espace adhérent.
+4. Au comptoir, chercher `MED-0001-A`, enregistrer le prêt au nom de **Nadia Amrani**, puis le clôturer pour tester le retour.
+5. Avec le compte administrateur, consulter les formules d’abonnement et les inscriptions à valider. Pour essayer Open Library, saisir l’ISBN `9780140328721` dans **Importer des ISBN**.
 
 ### Inscriptions
 

@@ -7,17 +7,17 @@ Il faut Docker Engine ou Docker Desktop, Docker Compose v2 et un port local 8080
 1. Ouvrir un terminal dans le dossier du projet.
 2. Lancer `docker compose up --build -d`.
 3. Attendre que la migration et la démonstration se chargent. Suivre la sortie avec `docker compose logs -f app`.
-4. Ouvrir [http://localhost:8080](http://localhost:8080). Les [comptes de démonstration](README.md#comptes-de-démonstration) sont dans le README.
+4. Ouvrir [http://localhost:8080](http://localhost:8080). Le README indique les [comptes de démonstration](README.md#comptes-de-démonstration) et la commande pour lire leur mot de passe.
 5. Arrêter les conteneurs avec `docker compose down`. Les données restent dans le volume Docker.
 
-Le serveur web écoute sur la boucle locale. Un secret applicatif est généré au premier démarrage et conservé dans le volume de l’application. Les valeurs Docker par défaut sont propres à la démonstration locale. Définir `PFE_DEMO_PASSWORD` et `PFE_DB_PASSWORD` avant le premier démarrage pour utiliser ses propres valeurs. Employer des caractères alphanumériques pour `PFE_DB_PASSWORD` afin de l’inclure dans l’URL SQL.
+Le serveur web écoute sur la boucle locale. Compose génère le secret Symfony et les mots de passe au premier démarrage. Ils restent dans les volumes Docker lors des redémarrages. Garde ces volumes avec celui de MySQL. Si tes données viennent d’une version précédente qui utilisait un mot de passe fixe, conserve une sauvegarde et importe-la dans une nouvelle instance configurée avec ses propres identifiants.
 
 ## PHP et MySQL natifs
 
 Installe PHP 8.4 ou plus, Composer 2 et MySQL 8. PHP doit charger `pdo_mysql`, `ctype`, `iconv` et les extensions XML utilisées par PHPUnit. ZIP ou un outil équivalent facilite l’installation avec Composer.
 
 1. Lancer `composer install`.
-2. Créer une base MySQL vide `mediatheque` et un compte avec les droits sur cette base. Configurer ces valeurs dans `.env.local` à partir de `.env.example`. Le port MySQL habituel est 3306. L’instance Windows du projet utilise 3307.
+2. Créer une base MySQL vide `mediatheque` et un compte avec les droits sur cette base. Copier `.env.example` vers `.env.local` et renseigner `DATABASE_URL` au format `mysql://UTILISATEUR:MOT_DE_PASSE@127.0.0.1:3306/mediatheque?charset=utf8mb4`. Adapter le port à l’instance locale et encoder les caractères réservés de l’URL dans les identifiants.
 3. Générer une valeur pour `APP_SECRET` avec `php -r "echo bin2hex(random_bytes(32));"`. Renseigner `DEMO_PASSWORD` avec au moins 12 caractères pour charger les comptes fictifs.
 4. Exécuter les commandes suivantes.
 
@@ -49,5 +49,5 @@ Les tests Open Library peuvent être lancés seuls avec `php vendor/bin/phpunit 
 | Connexion MySQL refusée | Vérifier le port et le service MySQL. Avec Docker, utiliser `docker compose ps` et `docker compose logs database`. |
 | Port 8080 déjà utilisé | Changer le port publié dans `compose.yaml` et relancer Compose. |
 | Administration sans styles | Exécuter `php bin/console assets:install public` et actualiser la page. |
-| Démonstration non chargée | Vérifier `DEMO_PASSWORD` et prévoir une base vide pour le premier chargement. |
+| Démonstration non chargée | Sous Docker, lire `docker compose logs app`. En installation native, renseigner `DEMO_PASSWORD`. Les données de démonstration se chargent sur une base vide. |
 | Open Library indisponible | Réessayer l’import plus tard. Les fiches locales restent accessibles. |
