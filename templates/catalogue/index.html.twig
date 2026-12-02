@@ -2,11 +2,14 @@
 {% block title %}Catalogue · Médiathèques{% endblock %}
 {% block body %}
     {% set types = {'livre': 'Livre', 'bd': 'BD', 'dvd': 'DVD'} %}
-    <section class="hero">
-        <h1>Explorer le catalogue</h1>
+    <section class="hero catalogue-hero" aria-labelledby="catalogue-titre">
+        <h1 id="catalogue-titre">Explorer le catalogue</h1>
         <p>Cherche un titre, un auteur ou un ISBN dans les deux médiathèques.</p>
-        <form class="search" method="get" action="{{ path('catalogue') }}">
-            <div><label for="q">Recherche</label><input id="q" name="q" type="search" maxlength="100" value="{{ filtres.q }}" placeholder="Titre, auteur ou ISBN"></div>
+        <form class="search catalogue-search" role="search" method="get" action="{{ path('catalogue') }}">
+            <div class="catalogue-query">
+                <label for="q">Recherche</label>
+                <input id="q" name="q" type="search" maxlength="100" value="{{ filtres.q }}" placeholder="Titre, auteur ou ISBN">
+            </div>
             <div>
                 <label for="type">Type de document</label>
                 <select id="type" name="type">
@@ -22,11 +25,16 @@
                 </select>
             </div>
             <label class="check"><input type="checkbox" name="dispo" value="1"{% if filtres.dispo %} checked{% endif %}> Disponibles maintenant</label>
-            <button>Rechercher</button>
+            <button type="submit">Rechercher</button>
         </form>
     </section>
     <section aria-labelledby="resultats">
-        <h2 id="resultats">{{ total }} {{ total == 1 ? 'document' : 'documents' }}</h2>
+        <div class="catalogue-results-heading">
+            <h2 id="resultats">{{ total }} {{ total == 1 ? 'document' : 'documents' }}</h2>
+            {% if total and (filtres.q is not empty or filtres.type or filtres.site or filtres.dispo) %}
+                <a href="{{ path('catalogue') }}">Effacer les filtres</a>
+            {% endif %}
+        </div>
         <div class="grid">
             {% for document in documents %}
                 <article class="card catalog-card">
